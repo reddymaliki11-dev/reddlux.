@@ -1,0 +1,1923 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  ShoppingCart, Heart, Search, User, Moon, Sun, Star, 
+  ArrowLeft, Plus, Minus, Trash2, MessageCircle, Tag, Zap, 
+  ChevronRight, Package, CreditCard, Smartphone, CheckCircle,
+  Truck, Shield, Eye, EyeOff, LayoutDashboard, Store, LogOut, 
+  Settings, Bell, Share2, Filter, Grid, List, Check, AlertCircle,
+  TrendingUp, Users, ShoppingBag, DollarSign, PlusCircle, Edit, 
+  ChevronLeft, Play, Info, Mail, Lock, Phone, MapPin, Award
+} from 'lucide-react';
+
+// --- MOCK DATABASE AWAL ---
+const INITIAL_CATEGORIES = [
+  { id: 'elektronik', name: 'Elektronik', icon: '💻', img: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=400&q=80' },
+  { id: 'fashion', name: 'Fashion', icon: '👕', img: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=400&q=80' },
+  { id: 'gaming', name: 'Gaming', icon: '🎮', img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=400&q=80' },
+  { id: 'aksesoris-hp', name: 'Aksesoris HP', icon: '🎧', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80' },
+  { id: 'otomotif', name: 'Otomotif', icon: '🏍️', img: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80' },
+  { id: 'kecantikan', name: 'Kecantikan', icon: '💄', img: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=400&q=80' }
+];
+
+const INITIAL_PRODUCTS = [
+  { 
+    id: 1, 
+    name: 'ROG Zephyrus G14 Gaming Laptop', 
+    price: 28500000, 
+    promoPrice: 24999000, 
+    rating: 4.9, 
+    reviews: 142, 
+    category: 'gaming', 
+    stock: 8,
+    img: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-gaming-pc-setup-with-neon-lights-40019-large.mp4',
+    desc: 'Laptop gaming paling powerful di kelasnya dengan AMD Ryzen 9 dan NVIDIA RTX 4060. Desain tipis, ringan, dan baterai tahan lama.',
+    specs: 'RAM 16GB DDR5, 1TB NVMe SSD, Layar 14" QHD 120Hz IPS, Keyboard RGB, Garansi 2 Tahun.'
+  },
+  { 
+    id: 2, 
+    name: 'iPhone 15 Pro Max Titanium Black', 
+    price: 24999000, 
+    promoPrice: 22450000, 
+    rating: 4.8, 
+    reviews: 389, 
+    category: 'elektronik', 
+    stock: 12,
+    img: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: '',
+    desc: 'Dibuat dengan titanium aerospace-grade yang kokoh namun ringan. Kamera utama 48 MP yang memukau dan chip A17 Pro super kencang.',
+    specs: 'Storage 256GB, Layar 6.7" Super Retina XDR OLED, Apple A17 Pro GPU 6-core, iOS 17.'
+  },
+  { 
+    id: 3, 
+    name: 'Redlux Leather Bomber Jacket Premium', 
+    price: 899000, 
+    promoPrice: 450000, 
+    rating: 4.7, 
+    reviews: 95, 
+    category: 'fashion', 
+    stock: 25,
+    img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: '',
+    desc: 'Jaket kulit bomber eksklusif Redlux dengan bahan kulit sintetis grade A tahan air dan angin. Inner menggunakan kain satin yang adem.',
+    specs: 'Bahan PU Leather Grade A, Resleting YKK, Kantong Dalam, Saku Samping Zipper.'
+  },
+  { 
+    id: 4, 
+    name: 'Sony WH-1000XM5 Wireless Headphones', 
+    price: 5499000, 
+    promoPrice: 4850000, 
+    rating: 4.9, 
+    reviews: 612, 
+    category: 'aksesoris-hp', 
+    stock: 15,
+    img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: '',
+    desc: 'Audio nirkabel terbaik dengan noise-cancelling mutakhir. Suara luar biasa jernih dengan masa pakai baterai hingga 30 jam.',
+    specs: 'Konektivitas Bluetooth 5.2, LDAC codec, Sensor Sentuh, Voice Assistant Terintegrasi.'
+  },
+  { 
+    id: 5, 
+    name: 'Helm Full Face AGV K3 SV Black Matte', 
+    price: 3600000, 
+    promoPrice: null, 
+    rating: 4.6, 
+    reviews: 80, 
+    category: 'otomotif', 
+    stock: 5,
+    img: 'https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: '',
+    desc: 'Helm full-face aerodinamis bersertifikat internasional dengan visor ganda anti-kabut. Desain tangguh untuk pengendara motor harian.',
+    specs: 'Bahan High Resistance Thermoplastic Resin, Double D-Ring retention, Standar ECE & SNI.'
+  },
+  { 
+    id: 6, 
+    name: 'Serum Wajah Redlux Glow Booster 30ml', 
+    price: 250000, 
+    promoPrice: 175000, 
+    rating: 4.8, 
+    reviews: 1210, 
+    category: 'kecantikan', 
+    stock: 100,
+    img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80'
+    ],
+    videoUrl: '',
+    desc: 'Serum konsentrat pencerah dengan Niacinamide 10% dan ekstrak Sakura. Membantu menyamarkan noda hitam dan mencerahkan warna kulit.',
+    specs: 'Isi Bersih 30ml, Sertifikasi BPOM, Cruelty-free, Aman untuk semua jenis kulit.'
+  }
+];
+
+const INITIAL_VOUCHERS = [
+  { code: 'REDLUXNEON', discount: 100000, minPurchase: 500000, desc: 'Diskon Rp 100.000 spesial Neon Fest' },
+  { code: 'BEBASHONGKIR', discount: 30000, minPurchase: 100000, desc: 'Bebas Ongkir ke seluruh Indonesia' },
+  { code: 'MEMBERBARU', discount: 50000, minPurchase: 200000, desc: 'Diskon khusus pengguna baru terdaftar' }
+];
+
+const HERO_SLIDES = [
+  {
+    title: 'NEON REVOLUTION E-COMMERCE',
+    desc: 'Selamat datang di Redlux ID, Marketplace masa depan dengan kualitas premium, keamanan tinggi, & pengiriman instan.',
+    badge: 'NEW ERA 2026',
+    img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80'
+  },
+  {
+    title: 'GAMING RIG EXTRAVAGANZA',
+    desc: 'Dapatkan diskon kilat hingga 40% untuk periferal gaming andalan terbaik minggu ini.',
+    badge: 'FLASH PROMO',
+    img: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80'
+  }
+];
+
+const REVIEWS_MOCK = [
+  { name: 'Rian S.', rating: 5, comment: 'Barang ORI 100%! Pengiriman aman ke Jakarta Utara.', date: '30 Mei 2026' },
+  { name: 'Jessica M.', rating: 5, comment: 'Kemasan rapi banget, pakai bubble wrap tebal gila.', date: '28 Mei 2026' },
+  { name: 'Aris T.', rating: 4, comment: 'Layar laptop mulus tanpa cacat, performa mantap.', date: '25 Mei 2026' }
+];
+
+export default function App() {
+  // --- STATE SYSTEM ---
+  const [isDark, setIsDark] = useState(true); // Default Premium Dark Mode
+  const [currentView, setCurrentView] = useState('home'); // home, search, product, cart, checkout, tracking, login, account, dashboard-seller, dashboard-admin
+  
+  // Database States (Simulated)
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+  const [vouchers, setVouchers] = useState(INITIAL_VOUCHERS);
+  const [orders, setOrders] = useState([
+    {
+      id: 'RLX-901248',
+      date: '28/05/2026',
+      items: [{ product: INITIAL_PRODUCTS[0], quantity: 1 }],
+      total: 24999000,
+      paymentMethod: 'QRIS',
+      shippingAddress: 'Jl. Merdeka No 10, Bandung, Jawa Barat',
+      status: 'Dalam Pengiriman',
+      resi: 'RLX-TRK-7719283',
+      history: [
+        { time: '28 Mei, 10:00', text: 'Pesanan Diterima oleh Penjual' },
+        { time: '28 Mei, 14:00', text: 'Paket telah diserahkan ke kurir' },
+        { time: '29 Mei, 09:12', text: 'Paket tiba di sorting hub Bandung' }
+      ]
+    }
+  ]);
+
+  // Auth States
+  const [user, setUser] = useState({
+    name: 'Andi Pratama',
+    email: 'andi@redlux.id',
+    phone: '081234567890',
+    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
+    address: 'Jl. Surya Kencana No 45, Jakarta Selatan',
+    balance: 1500000,
+    wishlist: [1, 3]
+  });
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
+
+  // Nav, Search & Filter
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  // Cart States
+  const [cart, setCart] = useState([]);
+  const [appliedVoucher, setAppliedVoucher] = useState(null);
+  const [shippingMethod, setShippingMethod] = useState({ name: 'Reguler (JNE)', cost: 15000, est: '2-3 Hari' });
+
+  // Notifications Alert
+  const [toast, setToast] = useState(null);
+
+  // Form States (Simulated login/register)
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPass, setAuthPass] = useState('');
+  const [showPass, setShowPass] = useState(false);
+
+  // Admin / Seller Editor state
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [newProductForm, setNewProductForm] = useState({
+    name: '', price: '', promoPrice: '', category: 'gaming', stock: '', desc: '', specs: '', img: ''
+  });
+
+  // --- AUTOMATIC TIMERS & EFFECTS ---
+  // Slider banner otomatis
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveSlide(prev => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Flash Sale countdown timer
+  const [flashTime, setFlashTime] = useState(14400); // 4 Jam
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFlashTime(prev => (prev > 0 ? prev - 1 : 14400));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatFlashTime = (totalSeconds) => {
+    const hrs = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = totalSeconds % 60;
+    return {
+      h: hrs.toString().padStart(2, '0'),
+      m: mins.toString().padStart(2, '0'),
+      s: secs.toString().padStart(2, '0'),
+    };
+  };
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  // --- CORE FUNCTIONS ---
+  const formatIDR = (num) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+  };
+
+  // Toggle Wishlist
+  const handleToggleWishlist = (productId) => {
+    if (!isLoggedIn) {
+      showToast('Harap login terlebih dahulu!', 'error');
+      setCurrentView('login');
+      return;
+    }
+    setUser(prev => {
+      const isFav = prev.wishlist.includes(productId);
+      const updated = isFav ? prev.wishlist.filter(id => id !== productId) : [...prev.wishlist, productId];
+      showToast(isFav ? 'Dihapus dari Wishlist' : 'Ditambahkan ke Wishlist', 'success');
+      return { ...prev, wishlist: updated };
+    });
+  };
+
+  // Add to Cart
+  const handleAddToCart = (product, quantity = 1) => {
+    setCart(prev => {
+      const existing = prev.find(item => item.product.id === product.id);
+      if (existing) {
+        showToast(`Jumlah ${product.name} diubah di Keranjang`, 'success');
+        return prev.map(item => item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item);
+      }
+      showToast(`${product.name} berhasil ditambahkan!`, 'success');
+      return [...prev, { product, quantity }];
+    });
+  };
+
+  // Update Cart Qty
+  const handleUpdateQty = (productId, delta) => {
+    setCart(prev => prev.map(item => {
+      if (item.product.id === productId) {
+        const newQty = item.quantity + delta;
+        return newQty > 0 ? { ...item, quantity: newQty } : item;
+      }
+      return item;
+    }));
+  };
+
+  // Delete Cart
+  const handleDeleteCart = (productId) => {
+    setCart(prev => prev.filter(item => item.product.id !== productId));
+    showToast('Barang dihapus dari keranjang', 'info');
+  };
+
+  // Checkout Execution
+  const handleCheckoutSubmit = (e) => {
+    e.preventDefault();
+    const orderId = 'RLX-' + Math.floor(Math.random() * 900000 + 100000);
+    const newOrder = {
+      id: orderId,
+      date: new Date().toLocaleDateString('id-ID'),
+      items: [...cart],
+      total: calculateTotal(),
+      paymentMethod: e.target.payment.value,
+      shippingAddress: e.target.address.value,
+      status: 'Menunggu Konfirmasi',
+      resi: 'RLX-TRK-' + Math.floor(Math.random() * 9000000 + 1000000),
+      history: [
+        { time: 'Baru saja', text: 'Pembayaran Dikonfirmasi. Menunggu penjual memproses.' }
+      ]
+    };
+
+    setOrders(prev => [newOrder, ...prev]);
+    setCart([]);
+    setAppliedVoucher(null);
+    showToast('Pemesanan sukses dilakukan!', 'success');
+    setSelectedProduct(null);
+    setCurrentView('tracking');
+  };
+
+  // Calculate prices
+  const cartSubtotal = cart.reduce((sum, item) => sum + (item.product.promoPrice || item.product.price) * item.quantity, 0);
+  const discountAmount = appliedVoucher ? appliedVoucher.discount : 0;
+  const calculateTotal = () => {
+    const total = cartSubtotal - discountAmount + shippingMethod.cost;
+    return total > 0 ? total : 0;
+  };
+
+  // Filter products based on search or category
+  const getFilteredProducts = () => {
+    return products.filter(p => {
+      const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.desc.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchCat = activeCategory === 'all' || p.category === activeCategory;
+      return matchSearch && matchCat;
+    });
+  };
+
+  // ADMIN / SELLER ACTIONS
+  const handleAddProduct = (e) => {
+    e.preventDefault();
+    const id = products.length + 1;
+    const newProd = {
+      id,
+      name: newProductForm.name,
+      price: Number(newProductForm.price),
+      promoPrice: newProductForm.promoPrice ? Number(newProductForm.promoPrice) : null,
+      category: newProductForm.category,
+      stock: Number(newProductForm.stock),
+      img: newProductForm.img || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=400&q=80',
+      rating: 5.0,
+      reviews: 0,
+      desc: newProductForm.desc,
+      specs: newProductForm.specs,
+      gallery: [newProductForm.img || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=400&q=80']
+    };
+
+    setProducts(prev => [newProd, ...prev]);
+    showToast('Produk baru berhasil diupload!', 'success');
+    setNewProductForm({ name: '', price: '', promoPrice: '', category: 'gaming', stock: '', desc: '', specs: '', img: '' });
+  };
+
+  const handleDeleteProduct = (id) => {
+    setProducts(prev => prev.filter(p => p.id !== id));
+    showToast('Produk berhasil dihapus', 'info');
+  };
+
+  const handleUpdateStock = (id, newStock) => {
+    setProducts(prev => prev.map(p => p.id === id ? { ...p, stock: Math.max(0, newStock) } : p));
+    showToast('Stok berhasil diperbarui', 'success');
+  };
+
+  // --- SUB-COMPONENTS UI ---
+
+  // Toast Notifikasi
+  const ToastNotification = () => {
+    if (!toast) return null;
+    return (
+      <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl border bg-black/80 backdrop-blur-md transition-all duration-300">
+        {toast.type === 'success' && <CheckCircle className="text-emerald-400" size={20} />}
+        {toast.type === 'error' && <AlertCircle className="text-rose-500" size={20} />}
+        {toast.type === 'info' && <Info className="text-cyan-400" size={20} />}
+        <span className="text-sm font-semibold text-white">{toast.message}</span>
+      </div>
+    );
+  };
+
+  // Product Card with Glassmorphism
+  const ProductCard = ({ p }) => {
+    const isFav = user.wishlist.includes(p.id);
+    const hasDiscount = p.promoPrice !== null;
+    return (
+      <div className="group relative rounded-2xl overflow-hidden bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-500/50 backdrop-blur-md transition-all duration-300 flex flex-col justify-between shadow-lg hover:shadow-blue-500/10">
+        {/* Badges */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+          {hasDiscount && (
+            <span className="bg-gradient-to-r from-red-600 to-amber-500 text-white font-black text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md uppercase tracking-wider">
+              <Zap size={10} fill="currentColor" /> SALE
+            </span>
+          )}
+          {p.stock <= 5 && p.stock > 0 && (
+            <span className="bg-orange-500 text-white font-bold text-[9px] px-2 py-0.5 rounded-full uppercase">Stok Limit</span>
+          )}
+          {p.stock === 0 && (
+            <span className="bg-gray-700 text-white font-bold text-[9px] px-2 py-0.5 rounded-full uppercase">Habis</span>
+          )}
+        </div>
+
+        {/* Favorite Button */}
+        <button 
+          onClick={() => handleToggleWishlist(p.id)}
+          className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white/80 hover:text-rose-500 transition-colors backdrop-blur-md">
+          <Heart size={16} fill={isFav ? "currentColor" : "none"} className={isFav ? "text-rose-500" : ""} />
+        </button>
+
+        {/* Product Image */}
+        <div 
+          onClick={() => { setSelectedProduct(p); setCurrentView('product'); }}
+          className="aspect-square w-full overflow-hidden relative cursor-pointer group-hover:scale-105 transition-transform duration-500 bg-gray-900">
+          <img 
+            src={p.img} 
+            alt={p.name} 
+            loading="lazy" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+            <span className="text-xs font-semibold text-blue-400 flex items-center gap-1">Lihat Detail <ChevronRight size={12} /></span>
+          </div>
+        </div>
+
+        {/* Product Info */}
+        <div className="p-4 flex flex-col flex-grow justify-between">
+          <div>
+            <span className="text-[10px] uppercase font-bold text-blue-400 tracking-wider mb-1 block">{p.category}</span>
+            <h3 
+              onClick={() => { setSelectedProduct(p); setCurrentView('product'); }}
+              className="font-bold text-gray-100 line-clamp-1 group-hover:text-blue-300 transition-colors cursor-pointer text-sm">
+              {p.name}
+            </h3>
+            
+            {/* Rating */}
+            <div className="flex items-center gap-1 mt-1.5 mb-2">
+              <Star size={13} className="text-amber-400 fill-current" />
+              <span className="text-xs font-bold text-gray-300">{p.rating}</span>
+              <span className="text-[10px] text-gray-500">({p.reviews} ulasan)</span>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-3">
+              {hasDiscount ? (
+                <div>
+                  <div className="text-xs text-gray-500 line-through">{formatIDR(p.price)}</div>
+                  <div className="text-base font-extrabold text-white bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-300">
+                    {formatIDR(p.promoPrice)}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-base font-extrabold text-white">{formatIDR(p.price)}</div>
+              )}
+            </div>
+
+            <button 
+              disabled={p.stock === 0}
+              onClick={() => handleAddToCart(p, 1)}
+              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:from-gray-800 disabled:to-gray-800 disabled:cursor-not-allowed text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-900/30">
+              <ShoppingCart size={14} /> {p.stock === 0 ? 'Habis' : 'Tambah'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${isDark ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
+      
+      <ToastNotification />
+
+      {/* HEADER / NAVIGATION BAR */}
+      <header className="sticky top-0 z-40 w-full bg-black/40 dark:bg-gray-950/75 backdrop-blur-xl border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-18 gap-4">
+            
+            {/* BRAND LOGO */}
+            <div className="flex-shrink-0 flex items-center cursor-pointer" onClick={() => setCurrentView('home')}>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <span className="text-white font-extrabold text-2xl tracking-tighter">R</span>
+              </div>
+              <div className="ml-3 hidden md:block">
+                <span className="text-lg font-black tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-400 to-indigo-500 uppercase">
+                  Redlux ID
+                </span>
+                <span className="block text-[8px] tracking-widest text-blue-400 font-bold -mt-1 uppercase">PREMIUM NEON</span>
+              </div>
+            </div>
+
+            {/* REALTIME SEARCH BAR */}
+            <div className="flex-1 max-w-lg">
+              <div className="relative">
+                <input 
+                  type="text" 
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    if (currentView !== 'search') setCurrentView('search');
+                  }}
+                  placeholder="Cari laptop, fashion, headphone premium..."
+                  className="w-full bg-white/5 border border-white/10 focus:border-blue-500 focus:bg-white/10 focus:ring-1 focus:ring-blue-500 rounded-full py-2 pl-11 pr-4 text-xs text-white transition-all placeholder-gray-500"
+                />
+                <Search size={16} className="absolute left-4 top-2.5 text-gray-400" />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery('')} className="absolute right-4 top-2.5 text-xs text-blue-400 hover:text-white">Clear</button>
+                )}
+              </div>
+            </div>
+
+            {/* ACTION ICONS & NAVIGATION */}
+            <div className="flex items-center space-x-1 sm:space-x-4">
+              
+              {/* Category Quick Filter */}
+              <button 
+                onClick={() => { setActiveCategory('all'); setCurrentView('search'); }} 
+                className="hidden lg:flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-white hover:bg-white/5 py-1.5 px-3 rounded-full transition-all">
+                <Filter size={14} /> Jelajah
+              </button>
+
+              {/* Dark/Light Toggle */}
+              <button 
+                onClick={() => setIsDark(!isDark)}
+                className="p-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all">
+                {isDark ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-slate-800" />}
+              </button>
+
+              {/* Wishlist Icon */}
+              <button 
+                onClick={() => {
+                  if (isLoggedIn) {
+                    setActiveCategory('all');
+                    setSearchQuery('');
+                    setCurrentView('account');
+                  } else {
+                    setCurrentView('login');
+                  }
+                }}
+                className="p-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all relative">
+                <Heart size={18} className={isLoggedIn && user.wishlist.length > 0 ? "text-rose-500 fill-current" : ""} />
+                {isLoggedIn && user.wishlist.length > 0 && (
+                  <span className="absolute top-1 right-1 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {user.wishlist.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Cart Icon */}
+              <button 
+                onClick={() => setCurrentView('cart')}
+                className="p-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all relative">
+                <ShoppingCart size={18} />
+                {cart.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-[9px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-gray-900">
+                    {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                  </span>
+                )}
+              </button>
+
+              {/* Admin Panel Direct Link */}
+              <button 
+                onClick={() => setCurrentView('dashboard-admin')}
+                className="hidden md:flex p-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-blue-400 transition-all gap-1.5 items-center text-xs font-bold">
+                <LayoutDashboard size={16} /> Admin
+              </button>
+
+              {/* Seller Panel Direct Link */}
+              <button 
+                onClick={() => setCurrentView('dashboard-seller')}
+                className="hidden md:flex p-2 rounded-xl hover:bg-white/5 text-gray-400 hover:text-indigo-400 transition-all gap-1.5 items-center text-xs font-bold">
+                <Store size={16} /> Seller
+              </button>
+
+              {/* Profile / Account Trigger */}
+              {isLoggedIn ? (
+                <div 
+                  onClick={() => setCurrentView('account')}
+                  className="flex items-center gap-2 cursor-pointer p-1 rounded-full hover:bg-white/5 transition-all">
+                  <img src={user.avatar} alt="Avatar" className="w-8 h-8 rounded-full border border-blue-500/50 object-cover" />
+                  <span className="text-xs font-bold text-gray-200 hidden lg:block">{user.name}</span>
+                </div>
+              ) : (
+                <button 
+                  onClick={() => setCurrentView('login')}
+                  className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-1.5 px-4 rounded-full transition-all">
+                  Login
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE HEADER UTILITY (Admin & Seller Quick Navigate on Mobile) */}
+      <div className="md:hidden bg-gray-900 border-b border-white/5 flex justify-around py-2.5 text-xs font-semibold text-gray-400">
+        <button onClick={() => setCurrentView('home')} className="hover:text-white flex items-center gap-1"><ShoppingBag size={14} /> Toko</button>
+        <button onClick={() => setCurrentView('dashboard-seller')} className="hover:text-indigo-400 flex items-center gap-1"><Store size={14} /> Seller</button>
+        <button onClick={() => setCurrentView('dashboard-admin')} className="hover:text-blue-400 flex items-center gap-1"><LayoutDashboard size={14} /> Admin</button>
+      </div>
+
+      {/* MAIN VIEW CONTROLLER */}
+      <main className="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+        {/* 1. HOMEPAGE VIEW */}
+        {currentView === 'home' && (
+          <div className="space-y-12">
+            
+            {/* HERO CAROUSEL */}
+            <section className="relative rounded-3xl overflow-hidden bg-black border border-white/5 shadow-2xl h-[340px] md:h-[420px]">
+              {HERO_SLIDES.map((slide, index) => (
+                <div 
+                  key={index} 
+                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${activeSlide === index ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                  {/* Background overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/70 to-transparent z-10"></div>
+                  <img 
+                    src={slide.img} 
+                    alt={slide.title} 
+                    className="w-full h-full object-cover opacity-60" 
+                  />
+                  {/* Text Container */}
+                  <div className="absolute inset-0 z-20 flex flex-col justify-center px-6 md:px-16 max-w-2xl">
+                    <span className="inline-block bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px] font-extrabold uppercase px-3 py-1 rounded-full mb-4 w-fit tracking-wider">
+                      {slide.badge}
+                    </span>
+                    <h1 className="text-3xl md:text-5xl font-black text-white leading-tight mb-4 tracking-tight">
+                      {slide.title}
+                    </h1>
+                    <p className="text-sm text-gray-300 mb-6 line-clamp-3">
+                      {slide.desc}
+                    </p>
+                    <div className="flex gap-4">
+                      <button 
+                        onClick={() => { setActiveCategory('all'); setCurrentView('search'); }}
+                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-900/40">
+                        Belanja Sekarang
+                      </button>
+                      <button 
+                        onClick={() => { setSelectedProduct(products[0]); setCurrentView('product'); }}
+                        className="bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold text-xs py-3 px-6 rounded-xl transition-all">
+                        Promo Detail
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {/* Slider Dots */}
+              <div className="absolute bottom-6 right-6 z-20 flex space-x-2">
+                {HERO_SLIDES.map((_, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => setActiveSlide(i)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all ${activeSlide === i ? 'bg-blue-500 w-6' : 'bg-white/30'}`}>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* LIVE FLASH SALE */}
+            <section className="bg-gradient-to-br from-red-950/30 via-black/40 to-indigo-950/20 p-6 rounded-3xl border border-red-500/10 shadow-xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/5 rounded-full blur-3xl pointer-events-none"></div>
+              
+              <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 relative z-10">
+                <div className="flex items-center gap-3">
+                  <div className="bg-red-600 text-white p-2.5 rounded-xl flex items-center justify-center animate-pulse">
+                    <Zap size={22} fill="currentColor" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-black text-white tracking-tight uppercase">FLASH SALE REDLUX</h2>
+                    <p className="text-xs text-gray-400">Dapatkan penawaran terbatas khusus jam ini</p>
+                  </div>
+                </div>
+
+                {/* Countdown timer */}
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-400 mr-2 uppercase tracking-wider">Sisa Waktu:</span>
+                  <div className="flex gap-1.5 font-mono">
+                    <div className="bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">{formatFlashTime(flashTime).h}</div>
+                    <span className="text-red-500 font-bold self-center">:</span>
+                    <div className="bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">{formatFlashTime(flashTime).m}</div>
+                    <span className="text-red-500 font-bold self-center">:</span>
+                    <div className="bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">{formatFlashTime(flashTime).s}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Flash Sale Products */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 relative z-10">
+                {products.filter(p => p.promoPrice !== null).slice(0, 4).map(product => (
+                  <ProductCard key={product.id} p={product} />
+                ))}
+              </div>
+            </section>
+
+            {/* PRODUCT CATEGORIES */}
+            <section className="space-y-4">
+              <div className="flex justify-between items-end">
+                <div>
+                  <h2 className="text-xl font-bold tracking-tight">Kategori Populer</h2>
+                  <p className="text-xs text-gray-400">Temukan barang impian sesuai minat Anda</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                {categories.map((cat) => (
+                  <div 
+                    key={cat.id} 
+                    onClick={() => { setActiveCategory(cat.id); setCurrentView('search'); }}
+                    className="group relative h-28 rounded-2xl overflow-hidden cursor-pointer border border-white/5 hover:border-blue-500/50 transition-all shadow-md">
+                    <img src={cat.img} alt={cat.name} className="w-full h-full object-cover opacity-40 group-hover:opacity-60 group-hover:scale-105 transition-all duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end p-4">
+                      <span className="text-2xl mb-1">{cat.icon}</span>
+                      <span className="text-xs font-bold text-white tracking-wide group-hover:text-blue-400 transition-colors">{cat.name}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* PROMO VOUCHERS BANNER */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {vouchers.map((v, i) => (
+                <div 
+                  key={i} 
+                  className="relative p-5 rounded-3xl bg-gradient-to-br from-gray-900 to-slate-900 border border-white/5 overflow-hidden flex justify-between items-center shadow-lg group">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                  <div>
+                    <span className="text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-bold mb-2 inline-block">VOUCHER DISKON</span>
+                    <h4 className="text-lg font-black text-white">{v.code}</h4>
+                    <p className="text-xs text-gray-400 mt-1">{v.desc}</p>
+                    <p className="text-[10px] text-gray-500 mt-1">Min. Belanja: {formatIDR(v.minPurchase)}</p>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setAppliedVoucher(v);
+                      showToast(`Voucher ${v.code} berhasil disalin!`, 'success');
+                    }}
+                    className="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[10px] py-2 px-4 rounded-xl transition-all shadow-md">
+                    KLAIM
+                  </button>
+                </div>
+              ))}
+            </section>
+
+            {/* TRENDING & RECOMMENDATIONS */}
+            <section className="space-y-6">
+              <div className="flex justify-between items-end border-b border-white/5 pb-3">
+                <div>
+                  <h2 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                    <TrendingUp className="text-blue-500" /> TRENDING SEKARANG
+                  </h2>
+                  <p className="text-xs text-gray-400">Produk-produk premium yang paling banyak dicari minggu ini</p>
+                </div>
+                <button 
+                  onClick={() => { setActiveCategory('all'); setCurrentView('search'); }}
+                  className="text-xs font-bold text-blue-400 hover:text-white flex items-center gap-1">
+                  Lihat Semua <ChevronRight size={14} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                {products.slice(0, 4).map(product => (
+                  <ProductCard key={product.id} p={product} />
+                ))}
+              </div>
+            </section>
+
+            {/* TRUSTED PARTNER & TESTIMONY */}
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-white/5 pt-12">
+              <div className="space-y-4">
+                <h3 className="text-lg font-extrabold text-white uppercase tracking-wider">Mengapa Memilih Redlux ID?</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 rounded-2xl bg-white/5 border border-white/5 flex gap-3">
+                    <Shield className="text-blue-400 shrink-0" size={24} />
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-200">Garansi Orisinal</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">Semua produk resmi berkualitas tinggi.</p>
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-white/5 border border-white/5 flex gap-3">
+                    <Truck className="text-indigo-400 shrink-0" size={24} />
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-200">Gratis Ongkir</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">Dapatkan subsidi ongkir tanpa syarat rumit.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-extrabold text-white uppercase tracking-wider">Ulasan Pelanggan</h3>
+                <div className="p-5 rounded-3xl bg-white/5 border border-white/5 relative">
+                  <div className="flex items-center gap-1 text-amber-400 mb-2">
+                    {[...Array(5)].map((_, i) => <Star key={i} size={14} fill="currentColor" />)}
+                  </div>
+                  <p className="text-sm italic text-gray-300">"Sangat puas dengan respon admin dan kecepatan pengiriman Redlux ID. Produk ROG Zephyrus sampai mulus tanpa kendala, packing kayunya sangat aman!"</p>
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">BP</div>
+                    <div>
+                      <span className="block text-xs font-bold text-white">Budi Pratama</span>
+                      <span className="block text-[10px] text-gray-500">Verified Buyer - Juni 2026</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* NEWSLETTER */}
+            <section className="bg-gradient-to-r from-blue-900/40 to-indigo-900/40 p-8 rounded-3xl border border-blue-500/10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div>
+                <h3 className="text-xl font-bold text-white">Ikuti Newsletter Redlux</h3>
+                <p className="text-xs text-gray-300 mt-1">Dapatkan info diskon eksklusif dan update produk terbaru pertama kali.</p>
+              </div>
+              <div className="flex w-full md:w-auto max-w-md gap-2">
+                <input 
+                  type="email" 
+                  placeholder="Masukkan email Anda" 
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-blue-500" 
+                />
+                <button 
+                  onClick={() => showToast('Terima kasih telah mendaftar!', 'success')}
+                  className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2.5 px-6 rounded-xl shrink-0 transition-all">
+                  Gabung
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* 2. REALTIME SEARCH VIEW */}
+        {currentView === 'search' && (
+          <div className="space-y-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <button onClick={() => setCurrentView('home')} className="flex items-center text-xs text-gray-400 hover:text-white mb-2">
+                  <ArrowLeft size={14} className="mr-1" /> Kembali ke Home
+                </button>
+                <h2 className="text-2xl font-black">HASIL PENCARIAN & FILTER</h2>
+                <p className="text-xs text-gray-400">Ditemukan {getFilteredProducts().length} produk premium sesuai kriteria</p>
+              </div>
+
+              {/* Categories Tabs inside Search */}
+              <div className="flex flex-wrap gap-2">
+                <button 
+                  onClick={() => setActiveCategory('all')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeCategory === 'all' ? 'bg-blue-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'}`}>
+                  Semua
+                </button>
+                {categories.map(cat => (
+                  <button 
+                    key={cat.id} 
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeCategory === cat.id ? 'bg-blue-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'}`}>
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {getFilteredProducts().length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {getFilteredProducts().map(product => (
+                  <ProductCard key={product.id} p={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-24 bg-white/5 rounded-3xl border border-white/5">
+                <Package size={56} className="mx-auto text-gray-600 mb-4" />
+                <h3 className="text-lg font-bold">Produk Tidak Ditemukan</h3>
+                <p className="text-xs text-gray-400 mt-1">Coba gunakan kata kunci pencarian lain atau pilih kategori yang berbeda.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 3. PRODUCT DETAIL VIEW */}
+        {currentView === 'product' && selectedProduct && (
+          <div className="space-y-12 max-w-5xl mx-auto">
+            <button onClick={() => setCurrentView('home')} className="flex items-center text-xs text-gray-400 hover:text-white">
+              <ArrowLeft size={14} className="mr-1" /> Kembali ke Toko
+            </button>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+              
+              {/* Left Column: Media Gallery */}
+              <div className="space-y-4">
+                <div className="aspect-square rounded-3xl overflow-hidden bg-gray-900 border border-white/10 relative shadow-2xl">
+                  <img src={selectedProduct.img} alt={selectedProduct.name} className="w-full h-full object-cover" />
+                  
+                  {selectedProduct.promoPrice && (
+                    <div className="absolute top-4 left-4 bg-gradient-to-r from-red-600 to-orange-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                      Promo Spesial
+                    </div>
+                  )}
+                </div>
+
+                {/* Sub Gallery */}
+                <div className="flex gap-4">
+                  {selectedProduct.gallery?.map((gImg, idx) => (
+                    <div key={idx} className="w-20 h-20 rounded-xl overflow-hidden border border-white/10 cursor-pointer hover:border-blue-500 transition-all">
+                      <img src={gImg} alt="Gallery" className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Simulated Video Player */}
+                {selectedProduct.videoUrl && (
+                  <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2">
+                    <h5 className="text-xs font-bold text-gray-300 flex items-center gap-1.5 uppercase tracking-wide">
+                      <Play size={14} className="text-blue-500" /> Video Demo Produk
+                    </h5>
+                    <div className="aspect-video bg-black rounded-xl overflow-hidden relative flex items-center justify-center">
+                      <video src={selectedProduct.videoUrl} controls className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column: Information & Actions */}
+              <div className="flex flex-col justify-between">
+                <div className="space-y-6">
+                  <div>
+                    <span className="text-xs font-extrabold text-blue-500 uppercase tracking-widest block mb-2">{selectedProduct.category}</span>
+                    <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">{selectedProduct.name}</h1>
+                    <div className="flex items-center gap-4 mt-3">
+                      <div className="flex items-center gap-1">
+                        <Star className="text-amber-400 fill-current" size={16} />
+                        <span className="text-sm font-bold">{selectedProduct.rating}</span>
+                      </div>
+                      <span className="text-xs text-gray-500">| {selectedProduct.reviews} Verified Customer Reviews</span>
+                      <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${selectedProduct.stock > 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
+                        {selectedProduct.stock > 0 ? `Stok Ready (${selectedProduct.stock} Pcs)` : 'Stok Habis'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Price Box */}
+                  <div className="p-5 rounded-2xl bg-white/5 border border-white/5">
+                    {selectedProduct.promoPrice ? (
+                      <div>
+                        <span className="text-xs text-gray-500 line-through block">{formatIDR(selectedProduct.price)}</span>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">
+                            {formatIDR(selectedProduct.promoPrice)}
+                          </span>
+                          <span className="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                            SAVE {Math.round((1 - selectedProduct.promoPrice / selectedProduct.price) * 100)}%
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-3xl font-black text-white">{formatIDR(selectedProduct.price)}</span>
+                    )}
+                  </div>
+
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-gray-200">Detail & Kelebihan</h3>
+                    <p className="text-sm text-gray-400 leading-relaxed">{selectedProduct.desc}</p>
+                  </div>
+
+                  {/* Specs */}
+                  <div className="space-y-2 p-4 rounded-xl bg-white/5 border border-white/5">
+                    <h3 className="font-bold text-xs text-gray-300 uppercase tracking-wide">Spesifikasi Lengkap:</h3>
+                    <p className="text-xs text-gray-400">{selectedProduct.specs}</p>
+                  </div>
+                </div>
+
+                {/* Purchase Action Panel */}
+                <div className="mt-8 pt-6 border-t border-white/5 flex gap-4">
+                  <button 
+                    disabled={selectedProduct.stock === 0}
+                    onClick={() => {
+                      handleAddToCart(selectedProduct, 1);
+                      setCurrentView('cart');
+                    }}
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:from-gray-800 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20">
+                    <ShoppingBag size={18} /> Beli Sekarang
+                  </button>
+                  <button 
+                    onClick={() => handleAddToCart(selectedProduct, 1)}
+                    className="p-3.5 rounded-xl border border-white/10 hover:bg-white/5 text-gray-300 hover:text-white transition-all">
+                    <ShoppingCart size={18} />
+                  </button>
+                  <button 
+                    onClick={() => handleToggleWishlist(selectedProduct.id)}
+                    className="p-3.5 rounded-xl border border-white/10 hover:bg-white/5 text-gray-300 hover:text-rose-500 transition-all">
+                    <Heart size={18} fill={user.wishlist.includes(selectedProduct.id) ? "currentColor" : "none"} className={user.wishlist.includes(selectedProduct.id) ? "text-rose-500" : ""} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Simulated Customer reviews Section */}
+            <section className="space-y-4 border-t border-white/5 pt-10">
+              <h3 className="text-lg font-bold">Ulasan Verified Buyer ({REVIEWS_MOCK.length})</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {REVIEWS_MOCK.map((rev, i) => (
+                  <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-1 text-amber-400 mb-2">
+                        {[...Array(rev.rating)].map((_, rIdx) => <Star key={rIdx} size={12} fill="currentColor" />)}
+                      </div>
+                      <p className="text-xs text-gray-300 leading-relaxed">"{rev.comment}"</p>
+                    </div>
+                    <div className="mt-4 flex justify-between items-center text-[10px] text-gray-500">
+                      <span className="font-bold">{rev.name}</span>
+                      <span>{rev.date}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* 4. SHOPPING CART VIEW */}
+        {currentView === 'cart' && (
+          <div className="space-y-8 max-w-4xl mx-auto">
+            <h2 className="text-2xl font-black flex items-center gap-2"><ShoppingCart className="text-blue-500" /> KERANJANG BELANJA</h2>
+
+            {cart.length === 0 ? (
+              <div className="text-center py-24 bg-white/5 rounded-3xl border border-white/5">
+                <ShoppingCart size={56} className="mx-auto text-gray-600 mb-4" />
+                <h3 className="text-lg font-bold">Keranjang Kosong</h3>
+                <p className="text-xs text-gray-400 mt-1">Belum ada barang di dalam keranjang belanja Anda.</p>
+                <button 
+                  onClick={() => setCurrentView('home')}
+                  className="mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition-all">
+                  Mulai Belanja
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Cart Items */}
+                <div className="lg:col-span-2 space-y-4">
+                  {cart.map(item => (
+                    <div key={item.product.id} className="p-4 rounded-2xl bg-white/5 border border-white/5 flex gap-4 relative">
+                      <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-900 border border-white/10 shrink-0">
+                        <img src={item.product.img} alt={item.product.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-grow flex flex-col justify-between">
+                        <div>
+                          <h4 className="font-bold text-sm text-white line-clamp-1 pr-6">{item.product.name}</h4>
+                          <span className="text-xs font-semibold text-blue-400 mt-0.5 block">
+                            {formatIDR(item.product.promoPrice || item.product.price)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center mt-2">
+                          {/* Quantity Selector */}
+                          <div className="flex items-center bg-black/40 rounded-lg p-0.5 border border-white/10">
+                            <button 
+                              onClick={() => handleUpdateQty(item.product.id, -1)}
+                              className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white transition-all">
+                              <Minus size={12} />
+                            </button>
+                            <span className="w-8 text-center text-xs font-bold">{item.quantity}</span>
+                            <button 
+                              onClick={() => handleUpdateQty(item.product.id, 1)}
+                              className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white transition-all">
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                          
+                          {/* Trash Delete */}
+                          <button 
+                            onClick={() => handleDeleteCart(item.product.id)}
+                            className="p-1.5 rounded-lg bg-red-600/10 hover:bg-red-600/20 text-red-400 hover:text-red-300 transition-all">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Cart Sums & Promo */}
+                <div className="space-y-6">
+                  {/* Voucher Area */}
+                  <div className="p-5 rounded-2xl bg-white/5 border border-white/5 space-y-3">
+                    <h4 className="text-xs font-extrabold text-gray-300 uppercase tracking-wide">Punya Kode Voucher?</h4>
+                    <div className="flex gap-2">
+                      <select 
+                        onChange={(e) => {
+                          const vc = vouchers.find(v => v.code === e.target.value);
+                          if (vc) {
+                            if (cartSubtotal >= vc.minPurchase) {
+                              setAppliedVoucher(vc);
+                              showToast(`Voucher ${vc.code} Berhasil digunakan!`, 'success');
+                            } else {
+                              showToast(`Min. Belanja Kurang dari ${formatIDR(vc.minPurchase)}`, 'error');
+                            }
+                          } else {
+                            setAppliedVoucher(null);
+                          }
+                        }}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500 text-white">
+                        <option value="">Pilih Voucher</option>
+                        {vouchers.map(v => (
+                          <option key={v.code} value={v.code}>{v.code} (Pot. {formatIDR(v.discount)})</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Summary Box */}
+                  <div className="p-6 rounded-2xl bg-gradient-to-b from-gray-900 to-slate-900 border border-white/5 space-y-4 shadow-xl">
+                    <h3 className="font-extrabold text-sm text-white uppercase tracking-wider">Ringkasan Belanja</h3>
+                    
+                    <div className="space-y-2.5 text-xs text-gray-400">
+                      <div className="flex justify-between">
+                        <span>Subtotal Produk</span>
+                        <span className="font-semibold text-white">{formatIDR(cartSubtotal)}</span>
+                      </div>
+                      {appliedVoucher && (
+                        <div className="flex justify-between text-emerald-400">
+                          <span>Diskon Voucher ({appliedVoucher.code})</span>
+                          <span>-{formatIDR(appliedVoucher.discount)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span>Ongkos Kirim ({shippingMethod.name})</span>
+                        <span className="font-semibold text-white">{formatIDR(shippingMethod.cost)}</span>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-white/5 pt-4 flex justify-between items-end">
+                      <span className="text-xs font-bold text-gray-300">Total Tagihan</span>
+                      <span className="text-lg font-black text-blue-400">{formatIDR(calculateTotal())}</span>
+                    </div>
+
+                    <button 
+                      onClick={() => {
+                        if (!isLoggedIn) {
+                          showToast('Harap login terlebih dahulu!', 'info');
+                          setCurrentView('login');
+                        } else {
+                          setCurrentView('checkout');
+                        }
+                      }}
+                      className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-blue-500/20 text-xs text-center block">
+                      Lanjut ke Checkout
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 5. CHECKOUT VIEW */}
+        {currentView === 'checkout' && (
+          <div className="space-y-8 max-w-3xl mx-auto">
+            <h2 className="text-2xl font-black">FORM CHECKOUT</h2>
+            
+            <form onSubmit={handleCheckoutSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              
+              {/* Form Input Detail */}
+              <div className="md:col-span-2 space-y-6">
+                
+                {/* Shipping Details */}
+                <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                  <h3 className="text-sm font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
+                    <Truck size={16} className="text-blue-400" /> Informasi Pengiriman
+                  </h3>
+
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Nama Penerima</label>
+                      <input 
+                        type="text" 
+                        required 
+                        defaultValue={user.name}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 text-white" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">Nomor HP</label>
+                      <input 
+                        type="tel" 
+                        required 
+                        defaultValue={user.phone}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 text-white" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">Alamat Lengkap</label>
+                      <textarea 
+                        required 
+                        name="address"
+                        defaultValue={user.address}
+                        rows="3"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 text-white" 
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Methods */}
+                <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                  <h3 className="text-sm font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
+                    <CreditCard size={16} className="text-indigo-400" /> Metode Pembayaran
+                  </h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {[
+                      { id: 'qris', name: 'QRIS Neon Fast', sub: 'Instan Otomatis' },
+                      { id: 'va', name: 'Virtual Account (BCA/Mandiri)', sub: 'Verifikasi Otomatis' },
+                      { id: 'cod', name: 'COD (Bayar di Tempat)', sub: 'Surcharge Rp 5.000' },
+                      { id: 'paylater', name: 'Redlux PayLater', sub: 'Bunga 0% Bulan Ini' }
+                    ].map((pm, idx) => (
+                      <label 
+                        key={pm.id} 
+                        className="p-3.5 rounded-xl border border-white/10 hover:border-blue-500/50 cursor-pointer flex items-start gap-3 bg-black/25">
+                        <input 
+                          type="radio" 
+                          name="payment" 
+                          value={pm.name} 
+                          required 
+                          defaultChecked={idx === 0}
+                          className="mt-0.5 text-blue-500 focus:ring-0" 
+                        />
+                        <div>
+                          <span className="font-bold text-white block">{pm.name}</span>
+                          <span className="text-[10px] text-gray-500 block">{pm.sub}</span>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Order summary checkout side */}
+              <div className="space-y-4">
+                <div className="p-6 rounded-2xl bg-gradient-to-b from-gray-900 to-slate-900 border border-white/5 space-y-4 shadow-xl">
+                  <h4 className="font-extrabold text-xs text-gray-400 uppercase tracking-widest">Detail Tagihan</h4>
+                  
+                  <div className="space-y-2.5 text-xs text-gray-400 pb-4 border-b border-white/5">
+                    <div className="flex justify-between">
+                      <span>Subtotal Produk</span>
+                      <span className="text-white font-semibold">{formatIDR(cartSubtotal)}</span>
+                    </div>
+                    {appliedVoucher && (
+                      <div className="flex justify-between text-emerald-400">
+                        <span>Voucher ({appliedVoucher.code})</span>
+                        <span>-{formatIDR(appliedVoucher.discount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span>Biaya Pengiriman</span>
+                      <span className="text-white font-semibold">{formatIDR(shippingMethod.cost)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-end">
+                    <span className="text-xs font-bold text-gray-300">Total Akhir</span>
+                    <span className="text-lg font-black text-blue-400">{formatIDR(calculateTotal())}</span>
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg text-xs">
+                    Konfirmasi & Bayar
+                  </button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        )}
+
+        {/* 6. TRACKING PESANAN & STATUS VIEW */}
+        {currentView === 'tracking' && (
+          <div className="space-y-8 max-w-2xl mx-auto">
+            <h2 className="text-2xl font-black">LACAK PESANAN REALTIME</h2>
+
+            {orders.map((ord, idx) => (
+              <div key={idx} className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-6">
+                
+                {/* Order Top Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-white/5">
+                  <div>
+                    <span className="text-xs text-gray-400 block">ID PESANAN</span>
+                    <span className="font-mono font-bold text-white text-lg">{ord.id}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-gray-400 block">NOMOR RESI EXPRES</span>
+                    <span className="font-mono font-bold text-blue-400 text-sm">{ord.resi}</span>
+                  </div>
+                  <div>
+                    <span className="bg-blue-600/10 text-blue-400 text-xs font-extrabold px-3 py-1 rounded-full border border-blue-500/20">
+                      {ord.status}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Items Purchased */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-extrabold text-gray-300 uppercase">Item yang Dibeli</h4>
+                  {ord.items.map((it, iIdx) => (
+                    <div key={iIdx} className="flex gap-4 items-center">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-900 border border-white/5 shrink-0">
+                        <img src={it.product.img} alt={it.product.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div>
+                        <span className="font-bold text-sm text-white block line-clamp-1">{it.product.name}</span>
+                        <span className="text-xs text-gray-500">Jumlah: {it.quantity} x {formatIDR(it.product.promoPrice || it.product.price)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tracking Progress Timeline */}
+                <div className="space-y-4 pt-4 border-t border-white/5">
+                  <h4 className="text-xs font-extrabold text-gray-300 uppercase tracking-wider">Perjalanan Paket</h4>
+                  
+                  <div className="relative pl-6 space-y-6 border-l-2 border-white/10 ml-2">
+                    
+                    {/* Active Tracker */}
+                    <div className="relative">
+                      <div className="absolute -left-[31px] top-0.5 bg-blue-500 w-4.5 h-4.5 rounded-full border-4 border-gray-950 flex items-center justify-center"></div>
+                      <div>
+                        <span className="block text-xs font-bold text-blue-400">Sedang Diproses</span>
+                        <span className="block text-[10px] text-gray-400">Paket sedang diverifikasi otomatis oleh Redlux Bot System</span>
+                      </div>
+                    </div>
+
+                    {ord.history.map((hist, hIdx) => (
+                      <div key={hIdx} className="relative">
+                        <div className="absolute -left-[31px] top-0.5 bg-gray-700 w-4.5 h-4.5 rounded-full border-4 border-gray-950"></div>
+                        <div>
+                          <span className="block text-xs font-bold text-gray-300">{hist.text}</span>
+                          <span className="block text-[10px] text-gray-500">{hist.time}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 7. SYSTEM LOGIN VIEW */}
+        {currentView === 'login' && (
+          <div className="max-w-md mx-auto py-12">
+            <div className="p-8 rounded-3xl bg-white/5 border border-white/5 space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-md">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl"></div>
+              
+              <div className="text-center">
+                <h2 className="text-2xl font-black tracking-tight">MASUK REDLUX ID</h2>
+                <p className="text-xs text-gray-400 mt-1">Gunakan akun demo terdaftar untuk menjelajahi transaksi</p>
+              </div>
+
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                setIsLoggedIn(true);
+                showToast('Sukses masuk akun!', 'success');
+                setCurrentView('home');
+              }} className="space-y-4">
+                <div className="text-xs">
+                  <label className="block text-gray-400 mb-1">Email Redlux</label>
+                  <div className="relative">
+                    <input 
+                      type="email" 
+                      required 
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      placeholder="andi@redlux.id" 
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 text-white pl-10" 
+                    />
+                    <Mail className="absolute left-3.5 top-3 text-gray-400" size={14} />
+                  </div>
+                </div>
+
+                <div className="text-xs">
+                  <label className="block text-gray-400 mb-1">Password</label>
+                  <div className="relative">
+                    <input 
+                      type={showPass ? 'text' : 'password'} 
+                      required 
+                      value={authPass}
+                      onChange={(e) => setAuthPass(e.target.value)}
+                      placeholder="••••••••" 
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 text-white pl-10" 
+                    />
+                    <Lock className="absolute left-3.5 top-3 text-gray-400" size={14} />
+                    <button 
+                      type="button"
+                      onClick={() => setShowPass(!showPass)}
+                      className="absolute right-3.5 top-2.5 text-gray-400 hover:text-white">
+                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center text-[11px] text-gray-400">
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" className="rounded bg-black/40 border-white/10 text-blue-500 focus:ring-0" /> Remember Me
+                  </label>
+                  <a href="#" onClick={(e) => { e.preventDefault(); showToast('Simulasi OTP dikirim ke email!', 'info'); }} className="hover:text-blue-400">Lupa Password?</a>
+                </div>
+
+                <button 
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg text-xs uppercase tracking-wider">
+                  MASUK INSTAN
+                </button>
+              </form>
+
+              <div className="relative flex py-2 items-center">
+                <div className="flex-grow border-t border-white/10"></div>
+                <span className="flex-shrink mx-4 text-[10px] text-gray-500 uppercase font-bold">atau masuk via</span>
+                <div className="flex-grow border-t border-white/10"></div>
+              </div>
+
+              <button 
+                onClick={() => {
+                  setIsLoggedIn(true);
+                  showToast('Masuk dengan Akun Google berhasil!', 'success');
+                  setCurrentView('home');
+                }}
+                className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all">
+                <svg className="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M12.24 10.285V13.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.578-7.859-8s3.53-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l2.427-2.334C17.955 2.192 15.34 1 12.24 1 6.033 1 1 6.033 1 12.24s5.033 11.24 11.24 11.24c5.898 0 11.24-4.14 11.24-11.24 0-.768-.082-1.353-.18-1.955H12.24z"/></svg>
+                Masuk Dengan Google
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 8. ACCOUNT & USER SETTINGS VIEW */}
+        {currentView === 'account' && isLoggedIn && (
+          <div className="space-y-8 max-w-4xl mx-auto">
+            <h2 className="text-2xl font-black">PROFIL AKUN SAYA</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              
+              {/* Profile Card Summary */}
+              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 text-center space-y-4">
+                <div className="relative w-24 h-24 mx-auto">
+                  <img src={user.avatar} alt="User Avatar" className="w-full h-full rounded-full border-2 border-blue-500 object-cover" />
+                  <button className="absolute bottom-0 right-0 p-1.5 rounded-full bg-blue-600 text-white hover:bg-blue-500 border border-gray-950">
+                    <Edit size={12} />
+                  </button>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">{user.name}</h3>
+                  <span className="text-xs text-gray-400">{user.email}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 text-left space-y-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-gray-400">Saldo RedluxPay:</span>
+                    <span className="font-bold text-emerald-400">{formatIDR(user.balance)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-gray-400">Voucher Dimiliki:</span>
+                    <span className="font-bold text-blue-400">{vouchers.length} Kupon</span>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => {
+                    setIsLoggedIn(false);
+                    showToast('Sukses keluar akun', 'info');
+                    setCurrentView('home');
+                  }}
+                  className="w-full bg-red-600/10 hover:bg-red-600/20 text-red-400 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all">
+                  <LogOut size={14} /> Keluar Akun
+                </button>
+              </div>
+
+              {/* Edit Detail / Wishlist Tab */}
+              <div className="md:col-span-2 space-y-6">
+                
+                {/* Wishlist Items inside Account */}
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4">
+                  <h3 className="font-bold text-sm text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
+                    <Heart size={16} className="text-rose-500" /> Barang Disukai ({user.wishlist.length})
+                  </h3>
+                  
+                  {user.wishlist.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {products.filter(p => user.wishlist.includes(p.id)).map(p => (
+                        <div key={p.id} className="p-3 rounded-2xl bg-black/40 border border-white/5 flex gap-3 items-center">
+                          <img src={p.img} alt={p.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                          <div className="flex-grow min-w-0">
+                            <span className="font-bold text-xs text-white block truncate">{p.name}</span>
+                            <span className="text-[10px] text-blue-400 font-semibold">{formatIDR(p.promoPrice || p.price)}</span>
+                          </div>
+                          <button 
+                            onClick={() => handleToggleWishlist(p.id)}
+                            className="text-red-400 hover:text-red-300 p-1.5">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-500">Belum ada barang di daftar wishlist Anda.</p>
+                  )}
+                </div>
+
+                {/* Edit Profile Form */}
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4">
+                  <h3 className="font-bold text-sm text-gray-200 uppercase tracking-wider">Detail Akun & Alamat</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Nama Lengkap</label>
+                      <input 
+                        type="text" 
+                        defaultValue={user.name} 
+                        onChange={(e) => setUser({...user, name: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">No Telepon</label>
+                      <input 
+                        type="text" 
+                        defaultValue={user.phone} 
+                        onChange={(e) => setUser({...user, phone: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-gray-400 mb-1">Alamat Utama Pengiriman</label>
+                      <textarea 
+                        defaultValue={user.address} 
+                        onChange={(e) => setUser({...user, address: e.target.value})}
+                        rows="2"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => showToast('Detail akun berhasil diperbarui!', 'success')}
+                    className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-5 rounded-xl transition-all">
+                    Simpan Perubahan
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* 9. DASHBOARD SELLER VIEW (FOR MERCHANTS) */}
+        {currentView === 'dashboard-seller' && (
+          <div className="space-y-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h2 className="text-2xl font-black text-indigo-400">REDLUX SELLER CENTER</h2>
+                <p className="text-xs text-gray-400">Kelola dagangan, stok, serta monitor penjualan harian Anda</p>
+              </div>
+              <button 
+                onClick={() => {
+                  setNewProductForm({ name: '', price: '', promoPrice: '', category: 'gaming', stock: '', desc: '', specs: '', img: '' });
+                  // Focus to scroll target
+                }}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-2.5 px-5 rounded-xl flex items-center gap-1.5 transition-all">
+                <PlusCircle size={16} /> Tambah Produk Baru
+              </button>
+            </div>
+
+            {/* Seller stats */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { label: 'Total Penjualan', value: formatIDR(45800000), icon: <DollarSign className="text-emerald-400" /> },
+                { label: 'Total Produk Aktif', value: products.length, icon: <ShoppingBag className="text-blue-400" /> },
+                { label: 'Order Baru Diproses', value: orders.filter(o => o.status === 'Menunggu Konfirmasi').length, icon: <Package className="text-amber-400" /> },
+                { label: 'Rating Toko', value: '4.8 / 5.0', icon: <Star className="text-yellow-400" /> }
+              ].map((stat, idx) => (
+                <div key={idx} className="p-5 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs text-gray-500 block">{stat.label}</span>
+                    <span className="text-xl font-bold text-white mt-1 block">{stat.value}</span>
+                  </div>
+                  <div className="p-3 bg-black/40 rounded-xl">{stat.icon}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Main Seller Panels Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              
+              {/* Product Upload Form */}
+              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4 h-fit">
+                <h3 className="font-bold text-sm text-indigo-300 uppercase tracking-wider">FORM UPLOAD BARANG</h3>
+                <form onSubmit={handleAddProduct} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-gray-400 mb-1">Nama Produk HD</label>
+                    <input 
+                      type="text" 
+                      required 
+                      placeholder="e.g. Mechanical Keyboard Royal Kludge"
+                      value={newProductForm.name}
+                      onChange={(e) => setNewProductForm({...newProductForm, name: e.target.value})}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Harga (IDR)</label>
+                      <input 
+                        type="number" 
+                        required 
+                        placeholder="1200000"
+                        value={newProductForm.price}
+                        onChange={(e) => setNewProductForm({...newProductForm, price: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">Harga Diskon (Opsional)</label>
+                      <input 
+                        type="number" 
+                        placeholder="990000"
+                        value={newProductForm.promoPrice}
+                        onChange={(e) => setNewProductForm({...newProductForm, promoPrice: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Kategori</label>
+                      <select 
+                        value={newProductForm.category}
+                        onChange={(e) => setNewProductForm({...newProductForm, category: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none">
+                        <option value="gaming">Gaming</option>
+                        <option value="elektronik">Elektronik</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="aksesoris-hp">Aksesoris HP</option>
+                        <option value="otomotif">Otomotif</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">Stok Awal</label>
+                      <input 
+                        type="number" 
+                        required 
+                        placeholder="15"
+                        value={newProductForm.stock}
+                        onChange={(e) => setNewProductForm({...newProductForm, stock: e.target.value})}
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 mb-1">URL Gambar Produk HD</label>
+                    <input 
+                      type="text" 
+                      placeholder="https://images.unsplash.com/..."
+                      value={newProductForm.img}
+                      onChange={(e) => setNewProductForm({...newProductForm, img: e.target.value})}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 mb-1">Deskripsi & Keunggulan</label>
+                    <textarea 
+                      required 
+                      rows="3"
+                      placeholder="Jelaskan detail keunikan produk..."
+                      value={newProductForm.desc}
+                      onChange={(e) => setNewProductForm({...newProductForm, desc: e.target.value})}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" 
+                    />
+                  </div>
+                  <button 
+                    type="submit"
+                    className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg text-xs uppercase">
+                    Upload & Tayangkan Produk
+                  </button>
+                </form>
+              </div>
+
+              {/* Inventory Management List */}
+              <div className="lg:col-span-2 p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4">
+                <h3 className="font-bold text-sm text-indigo-300 uppercase tracking-wider">PENGELOLAAN STOK & BARANG</h3>
+                
+                <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-2">
+                  {products.map(p => (
+                    <div key={p.id} className="p-4 rounded-2xl bg-black/40 border border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                      <div className="flex gap-3 items-center">
+                        <img src={p.img} alt={p.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                        <div>
+                          <span className="font-bold text-sm text-white block line-clamp-1">{p.name}</span>
+                          <span className="text-xs text-gray-400 block">{formatIDR(p.promoPrice || p.price)}</span>
+                        </div>
+                      </div>
+
+                      {/* Stock controller */}
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-gray-500">Stok:</span>
+                          <input 
+                            type="number" 
+                            defaultValue={p.stock}
+                            onChange={(e) => handleUpdateStock(p.id, Number(e.target.value))}
+                            className="w-16 bg-black/60 border border-white/10 rounded-lg px-2 py-1 text-center text-xs focus:outline-none" 
+                          />
+                        </div>
+                        
+                        <button 
+                          onClick={() => handleDeleteProduct(p.id)}
+                          className="p-2 rounded-lg bg-red-600/10 hover:bg-red-600/20 text-red-400 transition-colors">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* 10. DASHBOARD ADMIN VIEW (FOR SITE MANAGERS) */}
+        {currentView === 'dashboard-admin' && (
+          <div className="space-y-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h2 className="text-2xl font-black text-blue-400">REDLUX MANAGEMENT CONTROL PANEL</h2>
+                <p className="text-xs text-gray-400">Panel pengawasan utama: kelola pengguna, transaksi, dan voucher promo</p>
+              </div>
+            </div>
+
+            {/* Top Admin Analitics */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { label: 'Total Volume Transaksi', value: formatIDR(185900000), desc: '+12.5% dibanding bulan lalu' },
+                { label: 'Pengguna Terdaftar', value: '4,204 Users', desc: '40 pengguna baru hari ini' },
+                { label: 'Konversi Penjualan', value: '4.8 %', desc: 'Sangat Sehat' },
+                { label: 'Voucher Aktif', value: `${vouchers.length} Kupon`, desc: 'Digunakan oleh 312 pengguna' }
+              ].map((an, idx) => (
+                <div key={idx} className="p-5 rounded-2xl bg-white/5 border border-white/5">
+                  <span className="text-xs text-gray-500 block">{an.label}</span>
+                  <span className="text-2xl font-black text-white mt-2 block">{an.value}</span>
+                  <span className="text-[10px] text-blue-400 mt-1.5 block font-semibold">{an.desc}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Users & Orders management */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              {/* Order Transaction Panel */}
+              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4">
+                <h3 className="font-bold text-sm text-blue-300 uppercase tracking-wider">VERIFIKASI TRANSAKSI MASUK</h3>
+                
+                <div className="space-y-4">
+                  {orders.map((or, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-3">
+                      <div className="flex justify-between items-center text-xs">
+                        <div>
+                          <span className="font-bold text-white block">{or.id}</span>
+                          <span className="text-gray-500">{or.date}</span>
+                        </div>
+                        <span className="text-blue-400 font-extrabold">{formatIDR(or.total)}</span>
+                      </div>
+                      
+                      <div className="flex justify-between items-center text-xs pt-2.5 border-t border-white/5">
+                        <span className="text-gray-400">Status: <strong className="text-orange-400">{or.status}</strong></span>
+                        <div className="flex gap-2">
+                          <button 
+                            onClick={() => {
+                              setOrders(prev => prev.map(o => o.id === or.id ? { ...o, status: 'Dikonfirmasi' } : o));
+                              showToast('Pesanan berhasil dikonfirmasi!', 'success');
+                            }}
+                            className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] py-1 px-3 rounded-lg transition-all">
+                            Terima
+                          </button>
+                          <button 
+                            onClick={() => {
+                              setOrders(prev => prev.map(o => o.id === or.id ? { ...o, status: 'Ditolak' } : o));
+                              showToast('Pesanan berhasil ditolak', 'info');
+                            }}
+                            className="bg-red-600/10 hover:bg-red-600/20 text-red-400 font-bold text-[10px] py-1 px-3 rounded-lg transition-all">
+                            Tolak
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Promo Voucher Settings Panel */}
+              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 space-y-4 h-fit">
+                <h3 className="font-bold text-sm text-blue-300 uppercase tracking-wider">TAMBAH KUPON / VOUCHER BARU</h3>
+                
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const code = e.target.code.value.toUpperCase();
+                  const discount = Number(e.target.discount.value);
+                  const minPurchase = Number(e.target.min.value);
+                  const desc = e.target.desc.value;
+
+                  setVouchers(prev => [...prev, { code, discount, minPurchase, desc }]);
+                  showToast('Voucher baru berhasil diterbitkan!', 'success');
+                  e.target.reset();
+                }} className="space-y-3.5 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Kode Voucher</label>
+                      <input name="code" type="text" required placeholder="FESTIVALNEON" className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 mb-1">Potongan Harga (IDR)</label>
+                      <input name="discount" type="number" required placeholder="50000" className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    <div>
+                      <label className="block text-gray-400 mb-1">Minimal Pembelian (IDR)</label>
+                      <input name="min" type="number" required placeholder="150000" className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 mb-1">Deskripsi Voucher</label>
+                    <input name="desc" type="text" required placeholder="Gunakan kode ini untuk potongan harga langsung" className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none" />
+                  </div>
+                  
+                  <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-all text-xs uppercase tracking-wider">
+                    Terbitkan Voucher Promo
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* FLOATING LIVE CHAT BOX ADMIND */}
+      <div className="fixed bottom-6 right-6 z-40">
+        <button 
+          onClick={() => showToast('Menghubungkan ke Customer Service Redlux...', 'info')}
+          className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white p-4 rounded-full shadow-2xl flex items-center gap-2 group transition-all duration-300">
+          <MessageCircle size={22} fill="currentColor" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs transition-all duration-300 ease-in-out font-bold text-xs">
+            LIVE CHAT ADMIN
+          </span>
+        </button>
+      </div>
+
+      {/* FOOTER AREA */}
+      <footer className="bg-black border-t border-white/5 py-16 mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+          
+          <div className="space-y-4">
+            <div className="flex items-center">
+              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+                <span className="text-white font-bold text-lg">R</span>
+              </div>
+              <span className="ml-2 font-black text-white text-lg tracking-widest">REDLUX ID</span>
+            </div>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Platform Marketplace E-commerce generasi baru berskala internasional dengan konsep premium glassmorphism, layanan instan, & kemudahan transaksi.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <h4 className="font-bold text-sm text-gray-200 uppercase tracking-wider">Navigasi Utama</h4>
+            <ul className="space-y-2 text-xs text-gray-500">
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentView('home'); }} className="hover:text-blue-400">Beranda</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setActiveCategory('all'); setCurrentView('search'); }} className="hover:text-blue-400">Pencarian & Jelajah</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentView('cart'); }} className="hover:text-blue-400">Keranjang Belanja</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentView('account'); }} className="hover:text-blue-400">Akun Saya</a></li>
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h4 className="font-bold text-sm text-gray-200 uppercase tracking-wider">Akses Dasbor</h4>
+            <ul className="space-y-2 text-xs text-gray-500">
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentView('dashboard-seller'); }} className="hover:text-indigo-400 font-semibold">Dasbor Seller (Penjual)</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentView('dashboard-admin'); }} className="hover:text-blue-400 font-semibold">Dasbor Admin (Manajer)</a></li>
+              <li><a href="#" onClick={(e) => { e.preventDefault(); showToast('Hubungi support@redlux.id', 'info'); }} className="hover:text-blue-400">Bantuan & FAQ</a></li>
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h4 className="font-bold text-sm text-gray-200 uppercase tracking-wider">Hubungi Kami</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Ngamprah, Bandung Barat, Jawa Indonesia.<br />
+              Email: support@redlux.id<br />
+              Telepon: +62 812-3456-7890
+            </p>
+          </div>
+
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <p>&copy; {new Date().getFullYear()} Redlux ID E-Commerce. All rights reserved.</p>
+          <div className="flex gap-4">
+            <a href="#" className="hover:text-white">Kebijakan Privasi</a>
+            <a href="#" className="hover:text-white">Syarat Ketentuan</a>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
